@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <title>Skate Flip</title>
+  <style>
+    :*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#111;color:#fff;font-family:Arial Black,Impact,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}.hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:env(safe-area-inset-top,18px);left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start}.brand{font-size:clamp(16px,3vw,32px);letter-spacing:-2px;line-height:.8;text-transform:uppercase;text-shadow:3px 3px 0 #111}.brand span{color:#ffdf32}.stats{text-align:right;font-family:monospace;font-weight:900;text-shadow:2px 2px 0 #111}.score{font-size:clamp(26px,5vw,52px);line-height:.85}.mult{color:#ffdf32;font-size:18px}.combo{position:absolute;top:22%;left:50%;transform:translate(-50%,0);text-align:center;opacity:0;transition:.15s}.combo.show{opacity:1}.comboName{font-size:clamp(24px,5vw,56px);color:#fff;text-shadow:4px 4px 0 #111;white-space:nowrap}.comboPts{font-size:20px;color:#ffdf32;text-shadow:2px 2px 0 #111}.controls{position:fixed;left:18px;right:18px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}.group{display:flex;gap:10px}.btn{pointer-events:auto;width:68px;height:68px;border:3px solid rgba(255,255,255,.9);border-radius:50%;background:rgba(17,17,17,.55);color:#fff;font-size:26px;font-weight:900;backdrop-filter:blur(4px);box-shadow:0 4px 0 rgba(0,0,0,.35);user-select:none}.btn:active,.btn.active{transform:translateY(3px);background:#ffdf32;color:#111}.btn.flip{width:82px;border-radius:24px;font-size:16px}.titleScreen{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(150deg,rgba(20,20,20,.12),rgba(20,20,20,.7));pointer-events:auto}.card{text-align:center;text-transform:uppercase}.card h1{margin:0;font-size:clamp(52px,12vw,120px);line-height:.78;letter-spacing:-7px;text-shadow:7px 7px 0 #111}.card h1 span{display:block;color:#ffdf32}.card p{font-family:monospace;font-weight:bold;background:#fff;color:#111;display:inline-block;padding:8px 12px;margin:18px 0}.start{border:0;background:#ffdf32;color:#111;padding:16px 28px;border-radius:4px;font:900 20px Impact,sans-serif;letter-spacing:1px;box-shadow:6px 6px 0 #111;cursor:pointer}.start:active{transform:translate(3px,3px);box-shadow:3px 3px 0 #111}.hide{display:none}.key{display:inline-block;border:1px solid #fff;border-radius:4px;padding:2px 6px;margin:0 3px;color:#ffdf32}.desktopHelp{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font:900 12px monospace;color:#fff;text-shadow:2px 2px 0 #111;white-space:nowrap}@media(pointer:fine){.controls{opacity:.38}.desktopHelp{display:block}}@media(pointer:coarse){.desktopHelp{display:none}}
+  </style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud">
+  <div class="top"><div class="brand">SKATE<br><span>FLIP</span></div><div class="stats"><div class="score" id="score">000000</div><div class="mult">x<span id="mult">1</span> COMBO</div></div></div>
+  <div class="combo" id="combo"><div class="comboName" id="comboName">KICKFLIP</div><div class="comboPts" id="comboPts">+100</div></div>
+  <div class="desktopHelp">ARROWS / A D: PUMP &nbsp; <span class="key">A</span> KICKFLIP &nbsp; <span class="key">S</span> HEELFLIP &nbsp; <span class="key">SPACE</span> OLLIE</div>
+</div>
+<div class="controls" id="controls"><div class="group"><button class="btn" data-key="left" aria-label="Left">◀</button><button class="btn" data-key="right" aria-label="Right">▶</button></div><div class="group"><button class="btn flip" data-key="space">OLLIE</button><button class="btn flip" data-key="kick">KICK</button><button class="btn flip" data-key="heel">HEEL</button></div></div>
+<div class="titleScreen" id="title"><div class="card"><h1>SKATE <span>FLIP</span></h1><p>Hit the ramps • land the tricks</p><br><button class="start" id="start">START RUN</button></div></div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,dpr,ground,world=0,speed=0,targetSpeed=260,score=0,mult=1,combo=0,playing=false,gameOver=false;
+const keys={left:false,right:false,space:false,kick:false,heel:false};
+const player={x:260,y:0,vy:0,rotation:0,spin:0,inAir:false,grind:false,trail:[],trick:'',trickTime:0};
+let ramps=[],crowds=[],particles=[];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ground=H*.72; if(player.x>W*.5)player.x=W*.45}
+addEventListener('resize',resize);resize();
+function reset(){world=0;speed=0;targetSpeed=260;score=0;mult=1;combo=0;player.x=Math.min(260,W*.32);player.y=ground;player.vy=0;player.rotation=0;player.spin=0;player.inAir=false;player.grind=false;player.trick='';ramps=[];particles=[];crowds=[];for(let i=0;i<18;i++)crowds.push({x:i*210+400,phase:i*.8});for(let i=0;i<8;i++)ramps.push({x:700+i*1100,y:ground,w:280+i%2*100,h:100,kind:i%3});gameOver=false}
+reset();
+function worldToScreen(x){return x-world}
+function jump(){if(!playing||gameOver||player.inAir)return;player.inAir=true;player.vy=-Math.max(600,speed*.9);player.spin=0;player.trick='OLLIE';player.trickTime=0;burst(player.x,ground-20,'#fff',8)}
+function trick(type){if(!playing||gameOver)return;if(!player.inAir){jump()}if(!player.inAir)return;player.trick=type;player.trickTime=0;player.spin=type==='KICKFLIP'?Math.PI*2: -Math.PI*2}
+addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','a','s','A','S'].includes(e.key))e.prevent.preventDefault?.();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key===' '||e.key==='ArrowUp'||e.key==='w'){e.preventDefault();keys.space=true;jump()}if(e.key==='a'||e.key==='A')trick('KICKFLIP');if(e.key==='s'||e.key==='S')trick('HEELFLIP')});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.key===' '||e.key==='ArrowUp'||e.key==='w')keys.space=false});
+document.querySelectorAll('.btn').forEach(b=>{const k=b.dataset.key;function down(e){e.preventDefault();keys[k]=true;b.classList.add('active');if(k==='space')jump();if(k==='kick')trick('KICKFLIP');if(k==='heel')trick('HEELFLIP')}function up(e){e.preventDefault();keys[k]=false;b.classList.remove('active')}b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)});
+document.getElementById('start').onclick=()=>{document.getElementById('title').classList.add('hide');reset();playing=true};
+function burst(x,y,c,n){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-0.5)*180,vy:-Math.random()*180-40,life:1,c,r:2+Math.random()*4})}
+function land(success){if(success){combo++;mult=Math.min(5,1+Math.floor(combo/3));score+=100*mult+(player.trickTime<45?75:0);showCombo(player.trick||'BASIC OLLIE','+'+(100*mult));burst(player.x,player.y-8,'#ffdf32',12)}else{combo=0;mult=1;gameOver=true;showCombo('BAIL!','RUN OVER');setTimeout(()=>document.getElementById('title').classList.remove('hide'),900)}player.inAir=false;player.vy=0;player.rotation=0;player.trick='';player.y=ground}
+function showCombo(name,pts){const el=document.getElementById('combo');document.getElementById('comboName').textContent=name;document.getElementById('comboPts').textContent=pts;el.classList.add('show');clearTimeout(showCombo.t);showCombo.t=setTimeout(()=>el.classList.remove('show'),900)}
+function update(dt){if(!playing)return;const sec=dt/1000;targetSpeed=260+(keys.right?180:0)-(keys.left?100:0);speed+=(targetSpeed-speed)*sec*2;if(!gameOver)world+=speed*sec;score+=speed*sec*.02;
+ if(player.inAir){player.vy+=1500*sec;player.y+=player.vy*sec;if(player.spin)player.rotation+=player.spin*sec*.9;player.trickTime+=dt;if(player.y>=ground){let full=Math.abs((player.rotation%(Math.PI*2)))<.4||Math.abs(player.rotation%(Math.PI*2)-Math.PI*2)<.4;land(full&&player.trickTime>110)}}else{player.y=ground;let onRamp=false;for(const r of ramps){let sx=worldToScreen(r.x),ex=sx+r.w;if(player.x>sx&&player.x<ex){onRamp=true;let t=(player.x-sx)/r.w;if(t<.5)player.y=ground-r.h*(t*2);else player.y=ground-r.h*((1-t)*2);if(keys.space&&!player.inAir&&t>.2&&t<.8)jump();break}}if(!onRamp)player.rotation*=.8}player.rotation%=Math.PI*2;
+ document.getElementById('score').textContent=Math.floor(score).toString().padStart(6,'0');document.getElementById('mult').textContent=mult;
+ for(const p of particles){p.life-=sec*1.8;p.x+=p.vx*sec;p.y+=p.vy*sec;p.vy+=600*sec}particles=particles.filter(p=>p.life>0)}
+function poly(points,fill,stroke){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke()}}
+function draw(){ctx.clearRect(0,0,W,H);const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#57b8db');sky.addColorStop(.65,'#d9eaf0');sky.addColorStop(1,'#f1d2a1');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // sun
+ctx.fillStyle='#ffdf32';ctx.beginPath();ctx.arc(W*.78,H*.16,Math.min(W,H)*.065,0,7);ctx.fill();
+ // skyline
+ctx.fillStyle='#58a4bc';for(let i=-1;i<12;i++){let bx=i*180-(world*.12%180),bh=100+(i*37%90);ctx.fillRect(bx,ground-bh-100,140,bh+100);ctx.fillStyle='rgba(255,255,255,.35)';for(let y=ground-bh-70;y<ground-130;y+=28)for(let x=bx+18;x<bx+125;x+=28)ctx.fillRect(x,y,12,12);ctx.fillStyle='#58a4bc'}
+ // crowd and fence
+ctx.fillStyle='#33444a';ctx.fillRect(0,ground-42,W,42);for(let i=0;i<crowds.length;i++){let cx=worldToScreen(crowds[i].x);if(cx>-30&&cx<W+30){ctx.fillStyle=i%2?'#ef5a45':'#ffd348';ctx.beginPath();ctx.arc(cx,ground-56,10,0,7);ctx.fill();ctx.fillRect(cx-8,ground-48,16,30);ctx.fillStyle='#1d2b30';ctx.fillRect(cx-13,ground-20,26,5)}}
+ // ground
+ctx.fillStyle='#cf6d43';ctx.fillRect(0,ground,W,H-ground);ctx.fillStyle='#e48a57';ctx.fillRect(0,ground,W,12);
+ // ramps
+for(const r of ramps){let sx=worldToScreen(r.x);if(sx+r.w<-30||sx>W+30)continue;if(r.kind===0){poly([[sx,ground],[sx+r.w,ground],[sx+r.w*.72,ground-r.h*.6],[sx+r.w*.35,ground-r.h],[sx,ground-r.h*.2]],'#3a4143','#172126')}else if(r.kind===1){ctx.fillStyle='#3a4143';ctx.beginPath();ctx.moveTo(sx,ground);ctx.quadraticCurveTo(sx+r.w*.5,ground-r.h,sx+r.w,ground);ctx.closePath();ctx.fill();ctx.strokeStyle='#172126';ctx.lineWidth=5;ctx.stroke()}else poly([[sx,ground],[sx+r.w,ground],[sx+r.w*.55,ground-r.h],[sx+r.w*.15,ground-r.h*.45]],'#596a70','#172126')}
+ // particles
+for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+ // player shadow
+ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(player.x,ground+5,55,10,0,0,7);ctx.fill();
+ ctx.save();ctx.translate(player.x,player.y-16);ctx.rotate(player.rotation);ctx.fillStyle='#ffdf32';ctx.fillRect(-48,-7,96,14);ctx.fillStyle='#111';ctx.fillRect(-38,-12,30,5);ctx.fillRect(18,-12,30,5);ctx.fillStyle='#e8e8e8';ctx.beginPath();ctx.arc(-32,14,10,0,7);ctx.arc(32,14,10,0,7);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(-32,14,4,0,7);ctx.arc(32,14,4,0,7);ctx.fill();ctx.restore();
+ // rider
+ctx.save();ctx.translate(player.x,player.y-20);ctx.rotate(player.rotation*.35);ctx.fillStyle='#ef5a45';ctx.beginPath();ctx.arc(0,-48,15,0,7);ctx.fill();ctx.fillStyle='#f1c27d';ctx.beginPath();ctx.arc(0,-52,12,0,7);ctx.fill();ctx.fillStyle='#19384a';ctx.fillRect(-12,-38,24,36);ctx.strokeStyle='#19384a';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-8,-28);ctx.lineTo(-28,0);ctx.moveTo(8,-28);ctx.lineTo(26,-2);ctx.moveTo(-5,-5);ctx.lineTo(-28,8);ctx.moveTo(5,-5);ctx.lineTo(25,8);ctx.stroke();ctx.restore();
+ requestAnimationFrame(loop)}
+let last=performance.now();function loop(now){let dt=Math.min(32,now-last);last=now;update(dt);draw()}requestAnimationFrame(loop);
+</script>
+</body>
+</html>
