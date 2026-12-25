@@ -3,7 +3,7 @@
 <!-- omgithub:readme:start -->
 ## 🚀 Build, play, and remix with OMGithub
 
-**Created using [OMGithub.com](https://go.ondev.store/).**
+**Remixed using [OMGithub.com](https://go.ondev.store/).**
 
 [![OMGithub](https://img.shields.io/badge/OMGithub-Open%20project-orange?style=for-the-badge)](https://go.ondev.store/rachelhendersonme78-hue/PlayGround)
 [![GitHub](https://img.shields.io/badge/GitHub-Source-181717?logo=github&style=for-the-badge)](https://github.com/rachelhendersonme78-hue/PlayGround)
@@ -15,4 +15,5 @@
 - 🐛 [Report an issue](https://github.com/rachelhendersonme78-hue/PlayGround/issues).
 - 👤 [Explore the creator's projects](https://go.ondev.store/rachelhendersonme78-hue).
 - 🌍 [Create with OMGithub](https://go.ondev.store/).
+- 🧬 [Explore the remix source](https://github.com/rachelhendersonme78-hue/PlayGround/tree/85ad1f72a74ca08658b7388df372e4b39c287e81).
 <!-- omgithub:readme:end -->
