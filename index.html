@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101a1c" />
+  <title>Blockfront — Build. Battle. Survive.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <div id="world"></div>
+    <div class="top-shade"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Blockfront home"><span class="brand-mark"><i></i><i></i><i></i></span><span>BLOCK<span class="brand-light">FRONT</span></span></a>
+      <div class="session-pill"><span class="live-dot"></span><span>FRONTIER VALLEY</span><b>•</b><span>SOLO SESSION</span></div>
+      <div class="top-actions"><div class="ping"><span class="signal">▮▮▮</span> 32 ms</div><button class="icon-btn" id="soundBtn" title="Toggle sound" aria-label="Toggle sound">◖</button><button class="icon-btn" id="helpBtn" title="Controls" aria-label="Show controls">?</button></div>
+    </header>
+    <section class="mission-card">
+      <div class="eyebrow"><span class="eyebrow-line"></span> DAILY DROP <span class="mission-id">#024</span></div>
+      <h1>HOLD THE <span>HIGH GROUND</span></h1>
+      <div class="mission-copy">Build your cover. Clear the outpost.</div>
+      <div class="mission-progress"><div class="progress-track"><span id="objective-progress"></span></div><span id="objective-count">0 / 5</span></div>
+      <div class="mission-reward"><span class="coin-icon">✦</span> +250 <span>FIELD XP</span></div>
+    </section>
+    <section class="right-stack">
+      <div class="squad-card"><div class="squad-head"><span>YOUR SQUAD</span><span class="squad-count"><i></i> 1 / 4</span></div><div class="player-row"><div class="avatar">R</div><div class="player-name">RANGER<span>YOU · LVL 08</span></div><div class="ready">READY</div></div><div class="invite-row"><span>＋</span> INVITE A FRIEND <small>COMING SOON</small></div></div>
+      <div class="feed" id="feed"><div><i class="feed-dot"></i> Supply crate landed <span>NOW</span></div></div>
+    </section>
+    <div class="top-center-tag"><span class="compass-icon">⌖</span><span id="compass">N&nbsp;&nbsp; 0°</span></div>
+    <div class="crosshair" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+    <div class="hit-marker" id="hit-marker">×</div>
+    <div class="toast" id="toast"></div>
+    <div class="center-prompt" id="prompt"><span class="keycap">E</span> <span id="prompt-text">PICK UP</span></div>
+    <section class="status-left">
+      <div class="status-panel"><div class="status-icon health-icon">✚</div><div class="status-content"><div class="status-label">VITALS <span id="health-num">100</span></div><div class="status-track"><i id="health-bar"></i></div></div></div>
+      <div class="status-panel shield-panel"><div class="status-icon shield-icon">⬡</div><div class="status-content"><div class="status-label">SHIELD <span id="shield-num">75</span></div><div class="status-track"><i id="shield-bar"></i></div></div></div>
+    </section>
+    <div class="world-label"><span class="world-mark">⌖</span><span>RUSTWATER<br/><b>OUTPOST</b></span><i class="world-divider"></i><span class="elevation">ELEV. 24M</span></div>
+    <section class="bottom-ui">
+      <div class="weapon-card"><div class="weapon-icon"><div class="rifle-shape"><i></i></div></div><div class="weapon-info"><div class="weapon-class">ASSAULT RIFLE <span>◆</span></div><div class="weapon-name" id="weapon-name">CINDER-9</div><div class="weapon-meta">FULL AUTO <b>·</b> COMMON</div></div><div class="ammo"><strong id="ammo-count">30</strong><span>/ 120</span><div class="ammo-label">MAG</div></div></div>
+      <div class="hotbar-wrap"><div class="hotbar-title">LOADOUT <span>1 — 5</span></div><div class="hotbar" id="hotbar">
+        <button class="slot selected" data-slot="1"><span class="slot-key">1</span><div class="slot-glyph rifle-glyph"><i></i></div><small>RIFLE</small><b>30</b></button>
+        <button class="slot" data-slot="2"><span class="slot-key">2</span><div class="slot-glyph block-glyph grass-glyph"><i></i></div><small>GRASS</small><b class="stack-count">×48</b></button>
+        <button class="slot" data-slot="3"><span class="slot-key">3</span><div class="slot-glyph block-glyph stone-glyph"><i></i></div><small>STONE</small><b class="stack-count">×32</b></button>
+        <button class="slot" data-slot="4"><span class="slot-key">4</span><div class="slot-glyph block-glyph wood-glyph"><i></i></div><small>WOOD</small><b class="stack-count">×24</b></button>
+        <button class="slot" data-slot="5"><span class="slot-key">5</span><div class="slot-glyph med-glyph">✚</div><small>MEDKIT</small><b class="stack-count">×2</b></button>
+      </div></div>
+      <div class="build-hint"><span class="mouse-icon">▧</span> <b>RMB</b> PLACE BLOCK <span class="hint-sep">·</span> <b>LMB</b> FIRE</div>
+    </section>
+    <div class="right-bottom"><div class="build-mode"><span class="build-mode-dot"></span><span>BUILD MODE</span><b id="build-mode-status">READY</b></div><div class="controls-hint"><span>W A S D</span> MOVE <span>SPACE</span> JUMP</div></div>
+    <div class="game-over hidden" id="game-over"><div class="over-card"><span class="over-kicker">MISSION COMPLETE</span><h2>OUTPOST<br/><em>SECURED.</em></h2><p id="complete-copy">The valley is yours. Nice work, Ranger.</p><div class="over-stats"><div><b id="final-kills">0</b><span>HOSTILES</span></div><div><b id="final-blocks">0</b><span>BLOCKS BUILT</span></div><div><b>+250</b><span>FIELD XP</span></div></div><button id="replayBtn">DROP BACK IN <span>↗</span></button></div></div>
+    <div class="start-overlay" id="start-overlay"><div class="start-panel"><div class="start-kicker"><span></span> SECTOR 07 · LIVE</div><h2>THE FRONTIER<br/><em>IS YOURS.</em></h2><p>Loot the valley. Build your defenses.<br/>Make it out with the high ground.</p><button class="drop-btn" id="dropBtn">DROP INTO THE VALLEY <span>↗</span></button><div class="start-footer"><span>◉ &nbsp; SOLO RUN</span><span>~ 4 MIN</span><span>REWARD &nbsp; ✦ 250 XP</span></div></div><div class="starter-tip">BEST PLAYED FULL SCREEN <span>↗</span></div></div>
+    <div class="pause-overlay hidden" id="pause-overlay"><div class="pause-panel"><div class="start-kicker"><span></span> PAUSED</div><h2>TAKE A<br/><em>BREATHER.</em></h2><p>Your outpost will wait.</p><button class="drop-btn" id="resumeBtn">BACK TO THE FIGHT <span>↗</span></button><div class="pause-small">PRESS ESC TO RESUME</div></div></div>
+    <div class="help-overlay hidden" id="help-overlay"><div class="help-panel"><button class="close-help" id="closeHelp">×</button><div class="start-kicker"><span></span> FIELD MANUAL</div><h2>CONTROLS</h2><div class="help-grid"><div><b>W A S D</b><span>Move around</span></div><div><b>MOUSE</b><span>Look around</span></div><div><b>SPACE</b><span>Jump</span></div><div><b>LEFT CLICK</b><span>Fire weapon</span></div><div><b>RIGHT CLICK</b><span>Place selected block</span></div><div><b>1 — 5</b><span>Switch loadout</span></div><div><b>R</b><span>Reload rifle</span></div><div><b>E</b><span>Use supply crate</span></div></div><button class="drop-btn" id="helpDone">GOT IT <span>↗</span></button></div></div>
+    <div class="mobile-controls" id="mobile-controls"><div class="mobile-stick" id="stick"><i></i></div><button class="mobile-fire" id="mobileFire">FIRE</button><button class="mobile-build" id="mobileBuild">BUILD</button><button class="mobile-jump" id="mobileJump">↑</button></div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
